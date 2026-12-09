@@ -13,5 +13,6 @@
   "offline": { "mode": "penuh", "verified": false, "testedOn": "" },
   "description": "Game strategi otomasi dan tower defense: bangun pabrik, atur rantai sumber daya, dan pertahankan basis dari gelombang musuh. Mode kampanye dan skirmish berjalan tanpa internet.",
   "visibility": "public",
+  "added": "2026-12-09",
   "versions": []
 }

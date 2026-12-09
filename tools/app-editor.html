@@ -1,0 +1,121 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CavaApps - Editor App</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:16px;background:#f6f7f9;color:#15181d}
+label{display:block;margin:10px 0 2px;font-weight:600}input,select,textarea{width:100%;padding:7px;border:1px solid #c9ced8;border-radius:6px;font:inherit}
+textarea{min-height:90px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.v{border:1px solid #d5d9e0;border-radius:8px;padding:10px;margin:10px 0;background:#fff}
+button{padding:8px 14px;border-radius:6px;border:0;background:#0b7a4b;color:#fff;font:inherit;cursor:pointer;margin:4px 4px 4px 0}button.g{background:#fff;color:#15181d;border:1px solid #c9ced8}
+#err{background:#fde8e8;border:1px solid #e9a3a3;padding:8px 12px;border-radius:6px;white-space:pre-wrap}#err.ok{background:#e6f6ee;border-color:#8fd0b0}
+pre{background:#fff;border:1px solid #d5d9e0;padding:10px;overflow:auto;max-height:300px}small{color:#5b6472;font-weight:400}
+</style></head><body>
+<h1>Editor App CavaApps</h1>
+<p>Isi form, perbaiki error merah, lalu <b>Unduh JSON</b> dan simpan ke <code>data/apps/&lt;slug&gt;.json</code> di repo. Aturan sama persis dengan validator build. APK tidak pernah diunggah ke sini, hanya URL file di host yang diizinkan.</p>
+<button class="g" id="load">Muat JSON yang ada...</button><input type="file" id="file" accept=".json" hidden>
+<div class="row"><div><label>Nama</label><input id="name"></div><div><label>Slug <small>(otomatis dari nama, boleh diubah)</small></label><input id="slug"></div></div>
+<div class="row"><div><label>Developer</label><input id="developer"></div><div><label>Package <small>(opsional)</small></label><input id="package"></div></div>
+<div class="row"><div><label>Kategori</label><select id="category"></select></div><div><label>Genre <small>(pisah koma)</small></label><input id="genres"></div></div>
+<div class="row"><div><label>Lisensi (jenis)</label><select id="license"><option>open-source</option><option>freeware</option><option>izin-developer</option></select></div><div><label>Nama lisensi <small>(mis. GPL-3.0)</small></label><input id="licenseName"></div></div>
+<label>URL teks lisensi (https)</label><input id="licenseUrl">
+<label>Dasar izin distribusi <small>(wajib, min 20 karakter; internal tapi tersimpan di JSON)</small></label><textarea id="permissionProof"></textarea>
+<div class="row"><div><label>URL kode sumber (https)</label><input id="sourceUrl"></div><div><label>URL unduhan utama (https) <small>host: <span id="hosts"></span></small></label><input id="downloadUrl"></div></div>
+<label>Deskripsi <small>(min 30 karakter)</small></label><textarea id="description"></textarea>
+<div class="row"><div><label>Mode offline</label><select id="offMode"><option>penuh</option><option>sebagian</option><option>tidak</option></select></div>
+<div><label><input type="checkbox" id="offVer" style="width:auto"> Sudah kami uji offline</label><input id="testedOn" placeholder="Diuji di (mis. Android 13)"></div></div>
+<div class="row"><div><label><input type="checkbox" id="needsObb" style="width:auto"> Butuh OBB/data tambahan</label></div><div><label>Badge khusus <small>(mis. Special, opsional)</small></label><input id="badge"></div></div>
+<div class="row"><div><label>Visibilitas</label><select id="visibility"><option>public</option><option>draft</option></select></div><div><label>Tanggal ditambahkan</label><input id="added" type="date"></div></div>
+<h2>Versi</h2><div id="vers"></div><button class="g" id="addv">+ Tambah versi</button>
+<h2>Hasil</h2><div id="err"></div><button id="dl">Unduh JSON</button><button class="g" id="cp">Salin</button><pre id="out"></pre>
+<script>
+'use strict';
+// Validator skema app. Mengembalikan daftar pesan error (kosong = valid).
+const LICENSES = ['open-source', 'freeware', 'izin-developer'];
+const VIS = ['public', 'draft'];
+const OFFLINE = ['penuh', 'sebagian', 'tidak'];
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const HTTPS = /^https:\/\/[^\s]+$/;
+const SHA = /^[a-f0-9]{64}$/;
+const PKG = /^[a-zA-Z][\w]*(\.[a-zA-Z][\w]*)+$/;
+const isStr = (v) => typeof v === 'string' && v.trim() !== '';
+
+function validateApp(app, file, categorySlugs, allowedHosts = []) {
+  const e = [];
+  const hostOk = (u) => { try { const h = new URL(u).hostname; return allowedHosts.some((a) => h === a || h.endsWith('.' + a)); } catch (_) { return false; } };
+  const err = (m) => e.push(`${file}: ${m}`);
+  if (!app || typeof app !== 'object' || Array.isArray(app)) return [`${file}: bukan objek JSON`];
+  const allowed = new Set(['slug','name','developer','package','category','genres','license','licenseName','licenseUrl','permissionProof','sourceUrl','downloadUrl','offline','description','icon','screenshots','visibility','badge','versions','added','needsObb']);
+  for (const k of Object.keys(app)) if (!allowed.has(k)) err(`field tidak dikenal "${k}"`);
+  if (!isStr(app.slug) || !SLUG.test(app.slug)) err('slug wajib, huruf kecil/angka/tanda hubung');
+  else if (file.replace(/\.json$/, '') !== app.slug) err(`slug "${app.slug}" harus sama dengan nama berkas`);
+  if (!isStr(app.name)) err('name wajib');
+  if (!isStr(app.developer)) err('developer wajib');
+  if (app.package !== undefined && !PKG.test(app.package)) err('package tidak valid');
+  if (!categorySlugs.includes(app.category)) err(`category "${app.category}" tidak ada di categories.json`);
+  if (app.genres !== undefined && !(Array.isArray(app.genres) && app.genres.every(isStr))) err('genres harus array string');
+  if (!LICENSES.includes(app.license)) err(`license wajib salah satu: ${LICENSES.join(', ')}`);
+  if (!isStr(app.licenseName)) err('licenseName wajib (mis. GPL-3.0)');
+  if (!isStr(app.licenseUrl) || !HTTPS.test(app.licenseUrl)) err('licenseUrl wajib, https');
+  if (!isStr(app.permissionProof) || app.permissionProof.trim().length < 20) err('permissionProof wajib (min 20 karakter): dasar mengapa boleh didistribusikan');
+  if (!isStr(app.sourceUrl) || !HTTPS.test(app.sourceUrl)) err('sourceUrl wajib, https');
+  if (!isStr(app.downloadUrl) || !HTTPS.test(app.downloadUrl)) err('downloadUrl wajib, https');
+  else if (allowedHosts.length && !hostOk(app.downloadUrl)) err(`downloadUrl harus di host yang diizinkan (${allowedHosts.join(', ')}); ubah allowedDownloadHosts di site.json bila host berganti`);
+  if (!isStr(app.description) || app.description.length < 30) err('description wajib (min 30 karakter)');
+  if (!VIS.includes(app.visibility)) err(`visibility wajib: ${VIS.join(' | ')}`);
+  if (app.added !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(app.added)) err('added harus YYYY-MM-DD');
+  if (app.needsObb !== undefined && typeof app.needsObb !== 'boolean') err('needsObb harus boolean');
+  if (app.badge !== undefined && !isStr(app.badge)) err('badge harus string');
+  const o = app.offline;
+  if (!o || typeof o !== 'object' || !OFFLINE.includes(o.mode) || typeof o.verified !== 'boolean') err('offline wajib: {mode: penuh|sebagian|tidak, verified: boolean}');
+  else if (o.verified && !isStr(o.testedOn)) err('offline.verified=true butuh testedOn');
+  if (!Array.isArray(app.versions)) err('versions wajib (boleh array kosong)');
+  else app.versions.forEach((v, i) => {
+    const p = `versions[${i}]`;
+    if (!isStr(v.versionName)) err(`${p}.versionName wajib`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date || '')) err(`${p}.date harus YYYY-MM-DD`);
+    if (v.sha256 !== undefined && !SHA.test(v.sha256)) err(`${p}.sha256 harus 64 hex huruf kecil`);
+    if (v.size !== undefined && !(Number.isInteger(v.size) && v.size > 0)) err(`${p}.size harus bilangan bulat > 0`);
+    if (v.downloadUrl !== undefined) {
+      if (!HTTPS.test(v.downloadUrl)) err(`${p}.downloadUrl harus https`);
+      else if (allowedHosts.length && !hostOk(v.downloadUrl)) err(`${p}.downloadUrl host tidak diizinkan (${allowedHosts.join(', ')})`);
+    }
+    if (v.label !== undefined && !isStr(v.label)) err(`${p}.label harus string (mis. "arm64-v8a")`);
+  });
+  return e;
+}
+if (typeof module !== "undefined") module.exports = { validateApp }; else window.validateApp = validateApp;
+
+var CATS=[{"slug":"game-offline","name":"Game Offline","description":"Game yang bisa dimainkan tanpa internet."},{"slug":"aplikasi","name":"Aplikasi","description":"Aplikasi Android open source."}], HOSTS=["github.com","sfile.co"];
+var $=function(i){return document.getElementById(i)};
+var F=['name','slug','developer','package','category','genres','license','licenseName','licenseUrl','permissionProof','sourceUrl','downloadUrl','description','offMode','testedOn','badge','visibility','added'];
+CATS.forEach(function(c){var o=document.createElement('option');o.value=c.slug;o.textContent=c.name;$('category').appendChild(o)});
+$('hosts').textContent=HOSTS.join(', ');
+var slugTouched=false;$('slug').addEventListener('input',function(){slugTouched=true});
+$('name').addEventListener('input',function(){if(!slugTouched)$('slug').value=$('name').value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')});
+$('added').value=new Date().toISOString().slice(0,10);
+function vrow(v){v=v||{};var d=document.createElement('div');d.className='v';
+ d.innerHTML='<div class="row"><div><label>Versi</label><input data-k="versionName"></div><div><label>Tanggal</label><input data-k="date" type="date"></div></div><div class="row"><div><label>Label <small>(mis. arm64-v8a)</small></label><input data-k="label"></div><div><label>Ukuran (MB)</label><input data-k="sizeMb" type="number" step="0.1"></div></div><label>SHA-256 <small>(64 hex)</small></label><input data-k="sha256"><label>URL unduhan versi ini (https)</label><input data-k="downloadUrl"><button class="g" type="button" data-rm>Hapus versi</button>';
+ var m={versionName:v.versionName,date:v.date,label:v.label,sizeMb:v.size?(v.size/1048576).toFixed(1):'',sha256:v.sha256,downloadUrl:v.downloadUrl};
+ d.querySelectorAll('[data-k]').forEach(function(i){i.value=m[i.getAttribute('data-k')]||''});
+ d.querySelector('[data-rm]').addEventListener('click',function(){d.remove();update()});$('vers').appendChild(d)}
+$('addv').addEventListener('click',function(){vrow({date:new Date().toISOString().slice(0,10)});update()});
+function collect(){var g=function(i){return $(i).value.trim()},a={slug:g('slug'),name:g('name'),developer:g('developer')};
+ if(g('package'))a.package=g('package');a.category=g('category');
+ if(g('genres'))a.genres=g('genres').split(',').map(function(s){return s.trim()}).filter(Boolean);
+ a.license=g('license');a.licenseName=g('licenseName');a.licenseUrl=g('licenseUrl');a.permissionProof=g('permissionProof');a.sourceUrl=g('sourceUrl');a.downloadUrl=g('downloadUrl');
+ a.offline={mode:g('offMode'),verified:$('offVer').checked,testedOn:$('offVer').checked?g('testedOn'):''};
+ a.description=g('description');a.visibility=g('visibility');if(g('badge'))a.badge=g('badge');if(g('added'))a.added=g('added');if($('needsObb').checked)a.needsObb=true;
+ a.versions=[].map.call($('vers').children,function(d){var v={},q=function(k){return d.querySelector('[data-k='+k+']').value.trim()};
+  v.versionName=q('versionName');v.date=q('date');if(q('label'))v.label=q('label');if(q('sizeMb'))v.size=Math.round(parseFloat(q('sizeMb'))*1048576);if(q('sha256'))v.sha256=q('sha256').toLowerCase();if(q('downloadUrl'))v.downloadUrl=q('downloadUrl');return v});
+ return a}
+function update(){var a=collect(),e=validateApp(a,(a.slug||'(slug)')+'.json',CATS.map(function(c){return c.slug}),HOSTS);
+ $('err').className=e.length?'':'ok';$('err').textContent=e.length?e.join('\n'):'Valid. Siap diunduh.';$('out').textContent=JSON.stringify(a,null,2)+'\n';return e}
+document.addEventListener('input',update);document.addEventListener('change',update);
+$('dl').addEventListener('click',function(){var e=update();if(e.length&&!confirm('Masih ada error; build akan gagal. Unduh juga?'))return;
+ var b=new Blob([$('out').textContent],{type:'application/json'}),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=($('slug').value||'app')+'.json';l.click()});
+$('cp').addEventListener('click',function(){navigator.clipboard&&navigator.clipboard.writeText($('out').textContent)});
+$('load').addEventListener('click',function(){$('file').click()});
+$('file').addEventListener('change',function(){var r=new FileReader();r.onload=function(){try{var a=JSON.parse(r.result)}catch(x){alert('JSON tidak valid');return}
+ slugTouched=true;F.forEach(function(f){if($(f)&&a[f]!==undefined)$(f).value=Array.isArray(a[f])?a[f].join(', '):a[f]});
+ if(a.offline){$('offMode').value=a.offline.mode;$('offVer').checked=!!a.offline.verified;$('testedOn').value=a.offline.testedOn||''}$('needsObb').checked=!!a.needsObb;
+ $('vers').textContent='';(a.versions||[]).forEach(vrow);update()};r.readAsText(this.files[0])});
+update();
+</script></body></html>
