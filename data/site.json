@@ -4,5 +4,7 @@
   "tagline": "Katalog game offline & aplikasi Android open source",
   "description": "Kurasi game offline dan aplikasi Android open source, dengan lisensi dan sumber yang jelas.",
   "gateSeconds": 7,
+  "allowedDownloadHosts": ["github.com", "sfile.co"],
+  "move2link": { "includeDomains": ["sfile.co"] },
   "contactEmail": "TODO-isi-email-dmca"
 }

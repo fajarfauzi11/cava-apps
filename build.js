@@ -23,7 +23,7 @@ const all = [];
 for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
   let app;
   try { app = readJson(path.join(dir, f)); } catch (e) { errors.push(`${f}: JSON tidak valid (${e.message})`); continue; }
-  errors.push(...validateApp(app, f, categories.map((c) => c.slug)));
+  errors.push(...validateApp(app, f, categories.map((c) => c.slug), site.allowedDownloadHosts || []));
   if (slugs.has(app.slug)) errors.push(`${f}: slug ganda`);
   slugs.add(app.slug); all.push(app);
 }
