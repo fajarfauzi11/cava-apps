@@ -12,6 +12,7 @@
   "sourceUrl": "https://github.com/00-Evan/shattered-pixel-dungeon",
   "downloadUrl": "https://github.com/00-Evan/shattered-pixel-dungeon/releases/latest",
   "offline": { "mode": "penuh", "verified": false, "testedOn": "" },
+  "tagline": "Roguelike piksel yang bisa dimainkan sepenuhnya offline",
   "description": "Roguelike bergaya piksel: jelajahi dungeon yang berubah setiap permainan, kumpulkan item, dan pilih kelas pahlawan. Bisa dimainkan sepenuhnya tanpa internet.",
   "visibility": "public",
   "added": "2026-12-09",

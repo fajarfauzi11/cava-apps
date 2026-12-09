@@ -1,0 +1,25 @@
+{
+  "slug": "contoh-uji",
+  "name": "Contoh Uji",
+  "developer": "Pengembang Uji",
+  "package": "id.contoh.uji",
+  "category": "game-offline",
+  "genres": ["puzzle"],
+  "license": "open-source",
+  "licenseName": "MIT",
+  "licenseUrl": "https://github.com/contoh/uji/blob/main/LICENSE",
+  "permissionProof": "FIKSI untuk uji tampilan: bukan app nyata, jangan dipublikasikan.",
+  "sourceUrl": "https://github.com/contoh/uji",
+  "downloadUrl": "https://sfile.co/contoh-uji",
+  "tagline": "Data uji untuk memeriksa tampilan versi, ukuran, dan label",
+  "offline": { "mode": "penuh", "verified": true, "testedOn": "Android 13" },
+  "needsObb": true,
+  "description": "Fixture uji tampilan. Semua isi fiktif dan tidak boleh masuk data/apps.",
+  "visibility": "public",
+  "added": "2026-10-01",
+  "badge": "Special",
+  "versions": [
+    { "versionName": "2.0.0", "date": "2026-12-05", "size": 52428800, "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "minAndroid": "7.0", "abis": ["arm64-v8a"], "whatsNew": "Perbaikan fiktif untuk uji.", "downloadUrl": "https://sfile.co/contoh-uji-2" },
+    { "versionName": "1.0.0", "date": "2026-10-01", "size": 41943040, "minAndroid": "6.0", "label": "universal", "downloadUrl": "https://sfile.co/contoh-uji-1" }
+  ]
+}

@@ -12,6 +12,7 @@
   "sourceUrl": "https://github.com/yairm210/Unciv",
   "downloadUrl": "https://github.com/yairm210/Unciv/releases/latest",
   "offline": { "mode": "penuh", "verified": false, "testedOn": "" },
+  "tagline": "Strategi 4X gaya Civilization V yang ringan dan offline",
   "description": "Reimplementasi open source game strategi 4X bergaya Civilization V. Mode satu pemain berjalan tanpa internet dan ringan di HP kelas menengah.",
   "visibility": "public",
   "added": "2026-12-09",

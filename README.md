@@ -22,3 +22,6 @@ Ubah `visibility` app menjadi `draft`, build ulang: halaman, indeks pencarian, d
 
 ## Belum ada (sengaja)
 Kode iklan dan skrip Move2Link: hanya slot kosong di gerbang download (`lib/templates.js`). Pasang setelah halaman legal tayang dan `contactEmail` di `data/site.json` diisi.
+
+## Uji tampilan
+`python3 tests/e2e.py <folder-screenshot>` membangun situs dari `data/apps` + `tests/fixtures` (data FIKTIF, tidak ikut dipublikasikan) lalu menjalankan 59 pemeriksaan di Chrome sungguhan (butuh `pip install playwright` dan Chrome; path lewat `CHROME_PATH`). Variabel `CAVA_DATA` dan `CAVA_OUT` mengubah folder data dan keluaran build.

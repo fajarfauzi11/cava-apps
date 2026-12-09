@@ -9,14 +9,16 @@ const { validateApp } = require('./lib/validate');
 const T = require('./lib/templates');
 
 const ROOT = __dirname;
-const DIST = path.join(ROOT, 'dist');
+const DIST = process.env.CAVA_OUT ? path.resolve(process.env.CAVA_OUT) : path.join(ROOT, 'dist');
+const DATA_APPS = process.env.CAVA_DATA ? path.resolve(process.env.CAVA_DATA) : path.join(ROOT, 'data/apps');
+const TODAY = process.env.CAVA_TODAY || new Date().toISOString().slice(0, 10);
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const fail = (msgs) => { console.error('BUILD GAGAL:\n - ' + [].concat(msgs).join('\n - ')); process.exit(1); };
 const FORBIDDEN = [/adsterra/i, /\.apk["'\s<]/i]; // nama jaringan iklan & tautan APK langsung di dist
 
 const site = readJson(path.join(ROOT, 'data/site.json'));
 const categories = readJson(path.join(ROOT, 'data/categories.json'));
-const dir = path.join(ROOT, 'data/apps');
+const dir = DATA_APPS;
 const errors = [];
 const slugs = new Set();
 const all = [];
@@ -41,7 +43,7 @@ const js = fs.readFileSync(path.join(ROOT, 'src/gate.js'), 'utf8');
 const ujs = fs.readFileSync(path.join(ROOT, 'src/ui.js'), 'utf8');
 const rjs = fs.readFileSync(path.join(ROOT, 'src/report.js'), 'utf8');
 const assets = { css: `style.${hash(css)}.css`, js: `gate.${hash(js)}.js`, report: `report.${hash(rjs)}.js`, ui: `ui.${hash(ujs)}.js` };
-const indexJson = JSON.stringify(apps.map((a) => ({ slug: a.slug, name: a.name, dev: a.developer, desc: a.description, cat: a.category, catName: categories.find((c) => c.slug === a.category).name, genres: a.genres || [], badges: T.badgesOf(a).map((b) => b[0]) })));
+const indexJson = JSON.stringify(apps.map((a) => ({ slug: a.slug, name: a.name, dev: a.developer, desc: a.description, tag: T.tagline(a), cat: a.category, catName: categories.find((c) => c.slug === a.category).name, genres: a.genres || [], badges: T.badgesOf(a).map((b) => b[0]) })));
 assets.index = `apps-index.${hash(indexJson)}.json`;
 fs.writeFileSync(path.join(DIST, 'assets', assets.index), indexJson);
 fs.writeFileSync(path.join(DIST, 'assets', assets.css), css);
@@ -51,7 +53,7 @@ fs.writeFileSync(path.join(DIST, 'assets', assets.ui), ujs);
 for (const f of fs.readdirSync(path.join(ROOT, 'public'))) fs.copyFileSync(path.join(ROOT, 'public', f), path.join(DIST, f));
 
 const out = (rel, html) => fs.writeFileSync(path.join(DIST, rel), html);
-const base = { site, categories, assets, apps };
+const base = { site, categories, assets, apps, today: TODAY };
 // cleanUrls: /game-offline <- game-offline.html, /app/<slug> <- app/<slug>.html
 out('index.html', T.home({ ...base, hasGate: false }));
 for (const c of categories) out(`${c.slug}.html`, T.category({ ...base, hasGate: false }, c, apps.filter((a) => a.category === c.slug)));

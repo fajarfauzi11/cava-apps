@@ -5,6 +5,21 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
   var $ = function (id) { return document.getElementById(id); };
+  // Navigasi mobile
+  var bg = $('burger'), nv = $('nav');
+  if (bg) bg.addEventListener('click', function () { var o = nv.classList.toggle('open'); bg.setAttribute('aria-expanded', o); });
+  // Filter kategori: chip (AND), tanpa JS semua kartu tetap tampil
+  var chips = $('chips');
+  if (chips) {
+    var cards = [].slice.call(document.querySelectorAll('#cat-grid .card.app')), info = $('filter-info');
+    chips.addEventListener('click', function (e) {
+      var c = e.target.closest('[data-filter]'); if (!c) return;
+      c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      var on = [].slice.call(chips.querySelectorAll('[aria-pressed=true]')).map(function (x) { return x.getAttribute('data-filter'); }), shown = 0;
+      cards.forEach(function (k) { var t = (k.getAttribute('data-tags') || '').split(' '), ok = on.every(function (f) { return t.indexOf(f) >= 0; }); k.hidden = !ok; if (ok) shown++; });
+      info.textContent = on.length ? shown + ' dari ' + cards.length + ' app cocok' + (shown ? '' : '. Lepas satu filter.') : '';
+    });
+  }
   // Tema
   var root = document.documentElement, tt = $('theme-toggle');
   function paint() { if (tt) tt.textContent = root.getAttribute('data-theme') === 'dark' ? 'Mode terang' : 'Mode gelap'; }
@@ -29,11 +44,14 @@
   fetch(meta.content).then(function (r) { return r.json(); }).then(run).catch(function () { $('q-info').textContent = 'Gagal memuat data.'; });
 
   function card(a) {
-    var d = document.createElement('div'); d.className = 'card';
-    var h = document.createElement('h3'), l = document.createElement('a'); l.href = '/app/' + a.slug; l.textContent = a.name; h.appendChild(l); d.appendChild(h);
-    var b = document.createElement('div'); a.badges.forEach(function (t) { var s = document.createElement('span'); s.className = 'badge alt'; s.textContent = t; b.appendChild(s); }); d.appendChild(b);
-    var p = document.createElement('p'); p.className = 'muted'; p.textContent = a.desc.length > 110 ? a.desc.slice(0, 110) + '...' : a.desc; d.appendChild(p);
-    return d;
+    var d = document.createElement('article'); d.className = 'card app';
+    var hue = 0; for (var i = 0; i < a.slug.length; i++) hue = (hue * 31 + a.slug.charCodeAt(i)) % 360;
+    var ic = document.createElement('span'); ic.className = 'ico'; ic.setAttribute('aria-hidden', 'true'); ic.style.background = 'hsl(' + hue + ' 38% 36%)'; ic.textContent = a.name.trim().charAt(0).toUpperCase(); d.appendChild(ic);
+    var ci = document.createElement('div'); ci.className = 'ci';
+    var h = document.createElement('h3'), l = document.createElement('a'); l.href = '/app/' + a.slug; l.textContent = a.name; h.appendChild(l); ci.appendChild(h);
+    var p = document.createElement('p'); p.className = 'tag'; p.textContent = a.tag; ci.appendChild(p);
+    var b = document.createElement('div'); b.className = 'meta'; a.badges.slice(0, 2).forEach(function (t) { var s = document.createElement('span'); s.className = 'badge alt'; s.textContent = t; b.appendChild(s); }); ci.appendChild(b);
+    d.appendChild(ci); return d;
   }
   function render(arr, empty) { list.textContent = ''; arr.forEach(function (a) { list.appendChild(card(a)); }); $('q-info').textContent = arr.length ? '' : empty; }
   function bySlugs(idx, slugs) { var m = {}; idx.forEach(function (a) { m[a.slug] = a; }); return slugs.map(function (s) { return m[s]; }).filter(Boolean); }
