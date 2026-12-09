@@ -1,0 +1,17 @@
+{
+  "slug": "mindustry",
+  "name": "Mindustry",
+  "developer": "Anuken",
+  "category": "game-offline",
+  "genres": ["strategi", "tower-defense"],
+  "license": "open-source",
+  "licenseName": "GPL-3.0",
+  "licenseUrl": "https://github.com/Anuken/Mindustry/blob/master/LICENSE",
+  "permissionProof": "Kode sumber dirilis di bawah GPL-3.0; lihat licenseUrl. Verifikasi ulang sebelum tayang.",
+  "sourceUrl": "https://github.com/Anuken/Mindustry",
+  "downloadUrl": "https://github.com/Anuken/Mindustry/releases/latest",
+  "offline": { "mode": "penuh", "verified": false, "testedOn": "" },
+  "description": "Game strategi otomasi dan tower defense: bangun pabrik, atur rantai sumber daya, dan pertahankan basis dari gelombang musuh. Mode kampanye dan skirmish berjalan tanpa internet.",
+  "visibility": "public",
+  "versions": []
+}

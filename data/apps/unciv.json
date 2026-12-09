@@ -1,0 +1,18 @@
+{
+  "slug": "unciv",
+  "name": "Unciv",
+  "developer": "Yair Morgenstern",
+  "package": "com.unciv.app",
+  "category": "game-offline",
+  "genres": ["strategi", "4x"],
+  "license": "open-source",
+  "licenseName": "MPL-2.0",
+  "licenseUrl": "https://github.com/yairm210/Unciv/blob/master/LICENSE",
+  "permissionProof": "Kode sumber dirilis di bawah MPL-2.0; lihat licenseUrl. Verifikasi ulang sebelum tayang.",
+  "sourceUrl": "https://github.com/yairm210/Unciv",
+  "downloadUrl": "https://github.com/yairm210/Unciv/releases/latest",
+  "offline": { "mode": "penuh", "verified": false, "testedOn": "" },
+  "description": "Reimplementasi open source game strategi 4X bergaya Civilization V. Mode satu pemain berjalan tanpa internet dan ringan di HP kelas menengah.",
+  "visibility": "public",
+  "versions": []
+}
